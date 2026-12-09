@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0e4d4a">
+<title>ماسح النعيم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادئ وعملي، أداة يومية لأرشفة الأوراق
+   IDEA: درج ماسح ضوئي ومَلف ورقي: تختار الملف، تُدخل الأوراق، ثم تحفظ
+   PICTURE: الصفحات الممسوحة نفسها كأوراق مصفوفة
+   COLOUR and TYPE: أخضر بحري عميق، أبيض، لمسة مرجانية؛ خط تجوال
+   LAYOUT: عمود واحد للجوال: المجلد ← الصفحات ← الحفظ */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0b1514);--card:light-dark(#fff,#13211f);--ink:light-dark(#10201e,#e6efed);--mute:light-dark(#5d6f6c,#93a7a3);--pri:#0e4d4a;--pri2:light-dark(#0e4d4a,#3fa79f);--acc:#e26d4a;--line:light-dark(#dfe6e4,#22332f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);font-size:16px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pri);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 0 22px}
+header .wrap{display:flex;align-items:center;gap:12px}
+header h1{margin:0;font-size:26px;font-weight:800;line-height:1.1;flex:1}
+header p{margin:2px 0 0;font-size:14px;opacity:.8}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0}
+.card h2{margin:0 0 10px;font-size:17px;font-weight:700;display:flex;gap:8px;align-items:center}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pri2);color:#fff;font-size:14px}
+.folder{width:100%;text-align:start;display:flex;gap:10px;align-items:center;padding:10px 14px;min-height:58px}
+.folder b{display:block;font-size:16px;overflow-wrap:anywhere}.folder small{color:var(--mute);font-size:13px}
+.big{width:100%;min-height:64px;background:var(--acc);border:0;color:#fff;font-size:19px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center}
+.big.alt{background:var(--pri)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.muted{color:var(--mute);font-size:14px}
+</style>
+<header><div class="wrap">
+  <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="4" width="22" height="30" rx="3" fill="#fff" opacity=".35"/><rect x="11" y="7" width="22" height="30" rx="3" fill="#fff"/><path d="M15 15h14M15 20h14M15 25h9" stroke="#0e4d4a" stroke-width="2" stroke-linecap="round"/><rect x="4" y="19" width="32" height="3" rx="1.5" fill="#e26d4a"/></svg>
+  <div style="flex:1"><h1>ماسح النعيم</h1><p>امسح الورقة واحفظها في مجلد موقعك</p></div>
+  <button id="btnSet" aria-label="الإعدادات">الإعدادات</button>
+</div></header>
+
+<main class="wrap">
+<section class="card">
+  <h2><span class="num">1</span> المجلد الذي يُحفظ فيه</h2>
+  <button class="folder" id="btnFolder"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#e2a64a"/></svg><span><b id="fPath">لم يُختر بعد</b><small id="fRepo">اضغط لاختيار الموقع والمجلد</small></span></button>
+</section>
+
+<style>
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:14px}
+.pg{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px}
+.pg canvas{width:100%;height:170px;object-fit:contain;display:block;border-radius:6px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.pg .n{position:absolute;top:10px;inset-inline-start:10px;background:var(--pri);color:#fff;border-radius:8px;padding:0 8px;font-size:13px}
+.pg .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
+.pg .tools button{min-height:40px;padding:0;font-size:13px;border-radius:9px}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mute);margin-top:14px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
+.seg button{flex:1;border:0;border-radius:0;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--pri2);color:#fff}
+</style>
+<section class="card">
+  <h2><span class="num">2</span> الصفحات</h2>
+  <div class="row">
+    <button class="big" id="btnCam"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="#fff" stroke-width="2"/></svg> امسح صفحة</button>
+  </div>
+  <div class="row" style="margin-top:8px"><button id="btnGal">إضافة من الصور</button><button id="btnClear">مسح الكل</button></div>
+  <input type="file" id="inCam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="inGal" accept="image/*" multiple hidden>
+  <div class="seg" role="group" aria-label="تحسين الصورة">
+    <button data-m="doc" aria-pressed="true">مستند واضح</button><button data-m="gray" aria-pressed="false">رمادي</button><button data-m="orig" aria-pressed="false">الأصل بالألوان</button>
+  </div>
+  <div id="pages" class="pages"></div>
+  <div id="empty" class="empty">لا توجد صفحات بعد. اضغط «امسح صفحة» وصوّر الورقة على سطح داكن، ثم كرر لكل صفحة.</div>
+</section>
+
+<style>
+.status{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);font-size:15px;display:none;overflow-wrap:anywhere}
+.status.ok{display:block;border-inline-start:4px solid #2e9d5b}.status.err{display:block;border-inline-start:4px solid #c0392b}.status.run{display:block;border-inline-start:4px solid var(--acc)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+a{color:var(--pri2);font-weight:700}
+</style>
+<section class="card">
+  <h2><span class="num">3</span> الحفظ في الموقع</h2>
+  <label for="fName">اسم الملف</label>
+  <input id="fName" autocomplete="off">
+  <div class="seg" role="group" aria-label="صيغة الحفظ" id="fmtSeg">
+    <button data-f="pdf" aria-pressed="true">ملف PDF واحد</button><button data-f="jpg" aria-pressed="false">صور منفصلة JPG</button>
+  </div>
+  <button class="big alt" id="btnUp" style="margin-top:14px">رفع إلى المجلد</button>
+  <div id="st" class="status"></div>
+</section>
+<p class="muted" style="text-align:center">الرمز السري يبقى في هذا الجوال فقط ولا يُرسل إلا إلى GitHub.</p>
+</main>
+
+<style>
+dialog{border:0;border-radius:20px 20px 0 0;padding:0;width:100%;max-width:640px;margin:auto auto 0;background:var(--card);color:var(--ink);max-height:88vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dh{position:sticky;top:0;background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;z-index:1}
+.dh h3{margin:0;flex:1;font-size:18px}
+.db{padding:14px 16px 24px}
+.crumb{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}.crumb button{min-height:36px;font-size:14px;padding:0 10px}
+.list button{width:100%;text-align:start;margin-bottom:6px;display:flex;gap:10px;align-items:center}
+.help{font-size:14px;color:var(--mute);background:var(--bg);padding:12px;border-radius:12px;margin-top:12px}
+.help ol{margin:6px 0 0;padding-inline-start:20px}
+</style>
+<dialog id="dSet"><div class="dh"><h3>الإعدادات</h3><button data-close>إغلاق</button></div><div class="db">
+  <label for="tok">رمز الوصول إلى GitHub (Token)</label>
+  <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+  <label for="msg">نص الملاحظة المرفقة بكل رفع</label>
+  <input id="msg" value="رفع مستند ممسوح من الجوال">
+  <button class="big alt" id="btnSave" style="margin-top:14px">حفظ والتحقق</button>
+  <div id="setSt" class="status"></div>
+  <div class="help"><b>طريقة إنشاء الرمز (مرة واحدة):</b><ol>
+    <li>من حسابك في GitHub افتح: Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token.</li>
+    <li>في Repository access اختر المستودعات التي تريد الرفع إليها.</li>
+    <li>في Permissions اجعل <b>Contents</b> على Read and write.</li>
+    <li>انسخ الرمز والصقه هنا. لا تشاركه مع أحد.</li></ol></div>
+</div></dialog>
+
+<dialog id="dFold"><div class="dh"><h3>اختر المجلد</h3><button data-close>إغلاق</button></div><div class="db">
+  <label for="repo">الموقع (المستودع)</label>
+  <select id="repo"></select>
+  <label>المجلد الحالي</label>
+  <div id="crumb" class="crumb"></div>
+  <div id="flist" class="list"></div>
+  <div class="row" style="margin-top:8px"><input id="newF" placeholder="اسم مجلد جديد"><button id="btnNewF" style="flex:0 0 auto">إنشاء</button></div>
+  <button class="big" id="btnPick" style="margin-top:14px">اختيار هذا المجلد</button>
+</div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('scan_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('scan_'+k,JSON.stringify(v))}catch(e){}}};
+let cfg=LS.get('cfg',{tok:'',msg:'رفع مستند ممسوح من الجوال'});
+let dest=LS.get('dest',null); // {repo,branch,path}
+let mode=LS.get('mode','doc'), fmt=LS.get('fmt','pdf');
+const pages=[]; // {bmp,rot}
+let browse={repo:'',branch:'',path:''}, repos=[];
+
+const pad=n=>String(n).padStart(2,'0');
+function defName(){const d=new Date();return `مستند-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`}
+$('#fName').value=defName();
+
+function showDest(){
+  if(!dest){$('#fPath').textContent='لم يُختر بعد';$('#fRepo').textContent='اضغط لاختيار الموقع والمجلد';return}
+  $('#fPath').textContent=dest.path?('/'+dest.path):'/ (المجلد الرئيسي)';
+  $('#fRepo').textContent=dest.repo+' · فرع '+dest.branch;
+}
+showDest();
+
+function setSeg(sel,attr,val){document.querySelectorAll(sel+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val))}
+setSeg('.seg[aria-label="تحسين الصورة"]','m',mode);setSeg('#fmtSeg','f',fmt);
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;LS.set('mode',mode);setSeg('.seg[aria-label="تحسين الصورة"]','m',mode);render()});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fmt=b.dataset.f;LS.set('fmt',fmt);setSeg('#fmtSeg','f',fmt)});
+
+function status(el,cls,html){el.className='status '+cls;el.innerHTML=html}
+
+/* ---------- الصور ---------- */
+async function addFiles(files){
+  for(const f of files){
+    try{
+      let bmp=await createImageBitmap(f,{imageOrientation:'from-image'});
+      const M=2200,s=Math.min(1,M/Math.max(bmp.width,bmp.height));
+      if(s<1){const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*s);cv.height=Math.round(bmp.height*s);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);bmp=await createImageBitmap(cv)}
+      pages.push({bmp,rot:0});
+    }catch(e){status($('#st'),'err','تعذر قراءة إحدى الصور.')}
+  }
+  render();
+}
+function draw(p,maxSide){
+  const r=p.rot%180!==0, w=r?p.bmp.height:p.bmp.width, h=r?p.bmp.width:p.bmp.height;
+  const s=maxSide?Math.min(1,maxSide/Math.max(w,h)):1;
+  const cv=document.createElement('canvas');cv.width=Math.round(w*s);cv.height=Math.round(h*s);
+  const x=cv.getContext('2d',{willReadFrequently:true});
+  x.translate(cv.width/2,cv.height/2);x.rotate(p.rot*Math.PI/180);
+  const dw=(r?cv.height:cv.width),dh=(r?cv.width:cv.height);
+  x.drawImage(p.bmp,-dw/2,-dh/2,dw,dh);x.setTransform(1,0,0,1,0,0);
+  if(mode!=='orig'){
+    const im=x.getImageData(0,0,cv.width,cv.height),d=im.data,hist=new Uint32Array(256),N=d.length/4;
+    for(let i=0;i<d.length;i+=4){const l=(d[i]*.299+d[i+1]*.587+d[i+2]*.114)|0;d[i]=l;hist[l]++}
+    let lo=0,hi=255,acc=0;
+    if(mode==='doc'){for(let i=0;i<256;i++){acc+=hist[i];if(acc>N*.04){lo=i;break}}acc=0;for(let i=255;i>=0;i--){acc+=hist[i];if(acc>N*.25){hi=i;break}}if(hi-lo<40){lo=0;hi=255}}
+    const k=255/(hi-lo);
+    for(let i=0;i<d.length;i+=4){let v=(d[i]-lo)*k;v=v<0?0:v>255?255:v;d[i]=d[i+1]=d[i+2]=v}
+    x.putImageData(im,0,0);
+  }
+  return cv;
+}
+function render(){
+  $('#empty').style.display=pages.length?'none':'block';
+  $('#pages').innerHTML=pages.map((p,i)=>`<div class="pg"><span class="n">${i+1}</span><div data-c="${i}"></div><div class="tools">
+    <button data-a="rot" data-i="${i}" aria-label="تدوير">تدوير</button><button data-a="up" data-i="${i}" aria-label="تقديم" ${i?'':'disabled'}>↑</button><button data-a="dn" data-i="${i}" aria-label="تأخير" ${i<pages.length-1?'':'disabled'}>↓</button><button data-a="del" data-i="${i}" aria-label="حذف" style="color:#c0392b">حذف</button></div></div>`).join('');
+  document.querySelectorAll('[data-c]').forEach(h=>h.replaceWith(draw(pages[+h.dataset.c],420)));
+}
+$('#pages').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
+  if(a==='rot')pages[i].rot=(pages[i].rot+90)%360;
+  if(a==='del')pages.splice(i,1);
+  if(a==='up'&&i>0)[pages[i-1],pages[i]]=[pages[i],pages[i-1]];
+  if(a==='dn'&&i<pages.length-1)[pages[i+1],pages[i]]=[pages[i],pages[i+1]];
+  render()};
+$('#btnCam').onclick=()=>$('#inCam').click();
+$('#btnGal').onclick=()=>$('#inGal').click();
+$('#inCam').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$('#inGal').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$('#btnClear').onclick=()=>{if(pages.length&&clearArmed){pages.length=0;render();clearArmed=false;$('#btnClear').textContent='مسح الكل'}else if(pages.length){clearArmed=true;$('#btnClear').textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{clearArmed=false;$('#btnClear').textContent='مسح الكل'},3000)}};
+let clearArmed=false;
+
+/* ---------- GitHub ---------- */
+async function gh(path,opt={}){
+  const r=await fetch('https://api.github.com'+path,{...opt,headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+cfg.tok,...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}const err=new Error(m||r.status);err.code=r.status;throw err}
+  return r.status===204?null:r.json();
+}
+const encPath=p=>p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+function errText(e){if(e.code===401)return 'الرمز غير صحيح أو انتهت صلاحيته. افتح الإعدادات وأدخل رمزًا جديدًا.';if(e.code===403||e.code===404)return 'لا توجد صلاحية على هذا المستودع. تأكد أن الرمز يشمله وأن صلاحية Contents على Read and write.';if(e.code===422)return 'يوجد ملف بالاسم نفسه في المجلد. غيّر اسم الملف.';return 'حدث خطأ: '+esc(e.message||'الاتصال بالإنترنت')}
+
+/* الإعدادات */
+const dSet=$('#dSet'),dFold=$('#dFold');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#btnSet').onclick=()=>{$('#tok').value=cfg.tok;$('#msg').value=cfg.msg;dSet.showModal()};
+$('#btnSave').onclick=async()=>{
+  cfg.tok=$('#tok').value.trim();cfg.msg=$('#msg').value.trim()||'رفع مستند ممسوح من الجوال';LS.set('cfg',cfg);
+  if(!cfg.tok){status($('#setSt'),'err','أدخل الرمز أولًا.');return}
+  status($('#setSt'),'run','جارٍ التحقق…');
+  try{const u=await gh('/user');status($('#setSt'),'ok','تم الربط بحساب <b>'+esc(u.login)+'</b>. يمكنك الآن اختيار المجلد.');repos=[]}
+  catch(e){status($('#setSt'),'err',errText(e))}
+};
+
+/* اختيار المجلد */
+async function loadRepos(){
+  repos=await gh('/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator');
+  $('#repo').innerHTML=repos.map(r=>`<option value="${esc(r.full_name)}">${esc(r.full_name)}</option>`).join('');
+}
+async function openDir(){
+  $('#crumb').innerHTML='';$('#flist').innerHTML='<p class="muted">جارٍ التحميل…</p>';
+  const parts=browse.path.split('/').filter(Boolean);
+  $('#crumb').innerHTML=`<button data-p="">الرئيسي</button>`+parts.map((p,i)=>`<button data-p="${esc(parts.slice(0,i+1).join('/'))}">${esc(p)}</button>`).join('');
+  try{
+    const items=browse.path?await gh(`/repos/${browse.repo}/contents/${encPath(browse.path)}?ref=${encodeURIComponent(browse.branch)}`):await gh(`/repos/${browse.repo}/contents?ref=${encodeURIComponent(browse.branch)}`);
+    const dirs=(Array.isArray(items)?items:[]).filter(x=>x.type==='dir'&&!x.name.startsWith('.'));
+    $('#flist').innerHTML=dirs.length?dirs.map(d=>`<button data-d="${esc(d.path)}">📁 ${esc(d.name)}</button>`).join(''):'<p class="muted">لا توجد مجلدات فرعية هنا. يمكنك اختيار هذا المجلد أو إنشاء مجلد جديد.</p>';
+  }catch(e){$('#flist').innerHTML=e.code===404?'<p class="muted">مجلد جديد (سيُنشأ عند أول رفع).</p>':'<p class="muted">'+errText(e)+'</p>'}
+}
+$('#crumb').onclick=e=>{const b=e.target.closest('button');if(!b)return;browse.path=b.dataset.p;openDir()};
+$('#flist').onclick=e=>{const b=e.target.closest('button[data-d]');if(!b)return;browse.path=b.dataset.d;openDir()};
+$('#repo').onchange=async()=>{const r=repos.find(x=>x.full_name===$('#repo').value);browse={repo:r.full_name,branch:r.default_branch,path:''};openDir()};
+$('#btnNewF').onclick=()=>{const n=$('#newF').value.trim().replace(/[\\/:*?"<>|]/g,'-');if(!n)return;browse.path=(browse.path?browse.path+'/':'')+n;$('#newF').value='';openDir()};
+$('#btnPick').onclick=()=>{if(!browse.repo)return;dest={...browse};LS.set('dest',dest);showDest();dFold.close()};
+$('#btnFolder').onclick=async()=>{
+  if(!cfg.tok){$('#btnSet').click();status($('#setSt'),'err','أدخل رمز GitHub أولًا ثم اختر المجلد.');return}
+  dFold.showModal();$('#flist').innerHTML='<p class="muted">جارٍ تحميل المواقع…</p>';
+  try{
+    if(!repos.length)await loadRepos();
+    browse=dest?{...dest}:{repo:repos[0].full_name,branch:repos[0].default_branch,path:''};
+    $('#repo').value=browse.repo;openDir();
+  }catch(e){$('#flist').innerHTML='<p class="muted">'+errText(e)+'</p>'}
+};
+
+/* الرفع */
+const toB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+const canvasBlob=cv=>new Promise(r=>cv.toBlob(r,'image/jpeg',.82));
+async function put(path,blob){
+  return gh(`/repos/${dest.repo}/contents/${encPath(path)}`,{method:'PUT',body:JSON.stringify({message:cfg.msg,content:await toB64(blob),branch:dest.branch})});
+}
+$('#btnUp').onclick=async()=>{
+  const st=$('#st');
+  if(!cfg.tok){status(st,'err','أدخل رمز GitHub من الإعدادات أولًا.');return}
+  if(!dest){status(st,'err','اختر المجلد أولًا (الخطوة 1).');return}
+  if(!pages.length){status(st,'err','لا توجد صفحات. امسح صفحة واحدة على الأقل.');return}
+  const name=($('#fName').value.trim()||defName()).replace(/[\\/:*?"<>|]/g,'-');
+  const base=dest.path?dest.path+'/':'';
+  const btn=$('#btnUp');btn.disabled=true;
+  const prog=(t,p)=>status(st,'run',esc(t)+`<div class="bar"><i style="width:${p}%"></i></div>`);
+  try{
+    const done=[];
+    if(fmt==='pdf'){
+      prog('جارٍ تجهيز ملف PDF…',10);
+      const {jsPDF}=window.jspdf;let pdf;
+      for(let i=0;i<pages.length;i++){
+        const cv=draw(pages[i],2000),w=210,h=+(210*cv.height/cv.width).toFixed(2),o=w>h?'l':'p';
+        const url=cv.toDataURL('image/jpeg',.8);
+        if(!pdf)pdf=new jsPDF({unit:'mm',format:[w,h],orientation:o});else pdf.addPage([w,h],o);
+        pdf.addImage(url,'JPEG',0,0,w,h);prog(`تجهيز الصفحة ${i+1} من ${pages.length}`,10+60*(i+1)/pages.length);
+      }
+      prog('جارٍ الرفع…',80);
+      const r=await put(base+name+'.pdf',pdf.output('blob'));done.push(r.content);
+    }else{
+      for(let i=0;i<pages.length;i++){
+        prog(`رفع الصورة ${i+1} من ${pages.length}`,100*i/pages.length);
+        const fn=pages.length>1?`${name}-${i+1}.jpg`:`${name}.jpg`;
+        const r=await put(base+fn,await canvasBlob(draw(pages[i],2200)));done.push(r.content);
+      }
+    }
+    const [owner,rp]=dest.repo.split('/');
+    const site=rp.toLowerCase()===(owner+'.github.io').toLowerCase()?`https://${owner}.github.io/`:`https://${owner}.github.io/${rp}/`;
+    status(st,'ok',`تم الحفظ في <b>${esc(dest.repo)}/${esc(dest.path||'')}</b>:<br>`+done.map(c=>`<a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.name)}</a> · <a href="${esc(site+c.path.split('/').map(encodeURIComponent).join('/'))}" target="_blank" rel="noopener">رابطه في الموقع</a>`).join('<br>')+'<br><span class="muted">قد يحتاج رابط الموقع دقيقة أو دقيقتين حتى يظهر.</span>');
+    pages.length=0;render();$('#fName').value=defName();
+  }catch(e){status(st,'err',errText(e))}
+  btn.disabled=false;
+};
+render();
+}
+</script>
+</body>
+</html>
