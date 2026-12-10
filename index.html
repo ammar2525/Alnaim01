@@ -780,6 +780,7 @@ footer{font-size:.8rem}
 <div class="invlock" id="invLock"><p>تجهيز الدعوة وحفظها PDF خاص بالمشرف.</p><button type="button" class="pbtn" id="invOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>دخول المشرف لتجهيز الدعوة</button></div>
 <div class="inv" id="inv" hidden>
   <p class="invt">جهّز الدعوة لشخصية محددة</p>
+  <label class="invw">عنوان الدعوة<input id="invTitle" autocomplete="off"><span class="invx">اكتب العنوان الذي تريده، واتركه فارغاً لاستعادة العنوان الأصلي</span></label>
   <label class="invw">اسم المدعو<select id="invName"><option value="">اختر من قائمة الشخصيات…</option></select></label>
   <label class="invw">الجهة التي وافقت على تبنّي المشروع ورعايته<input id="invSpon" placeholder="مثال: مركز تمكين شباب النعيم"><span class="invx">تُكتب في: «وقد حظيت فكرة المشروع بموافقة (…) على تبنيها ورعايتها»</span></label>
   <div class="invg">
@@ -1228,7 +1229,11 @@ if(G){
    a.addEventListener('input',()=>{x.l=a.value;save();letter()});b.addEventListener('input',()=>{x.v=b.value;save();letter()});
    r.querySelector('.lndel').addEventListener('click',()=>{st.extra=st.extra.filter(y=>y!==x);save();ui();letter()});list.appendChild(r)})}
  addB.addEventListener('click',()=>{const x={id:Date.now().toString(36),l:'',v:''};st.extra.push(x);save();ui();letter();const ins=list.querySelectorAll('.lnk2');if(ins.length)ins[ins.length-1].focus()});
- ui();letter()})();
+ ui();letter();
+ const h2=art.querySelector('h2'),ti=$('#invTitle'),T0=h2.textContent,TK='naeem-invite-title';
+ const setT=()=>{h2.textContent=ti.value.trim()||T0};
+ try{ti.value=localStorage.getItem(TK)||''}catch(e){}ti.placeholder=T0;setT();
+ ti.addEventListener('input',()=>{setT();try{ti.value.trim()?localStorage.setItem(TK,ti.value):localStorage.removeItem(TK)}catch(e){}})})();
 
 
 })();
