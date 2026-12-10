@@ -550,6 +550,9 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--fg-3);fon
 .edfab button svg{width:16px;height:16px}
 #x4 .sechide{display:none!important}
 #invSecs{display:flex;flex-direction:column;gap:8px}
+.xtiles{grid-template-columns:repeat(3,1fr)}
+@media (max-width:480px){.xtiles{grid-template-columns:1fr}}
+.addp.xinv[aria-expanded="true"]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 /* أسطر أسفل الدعوة: إخفاء وإضافة */
 .invl{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .invl .clab{display:flex;flex-direction:column;gap:2px}
@@ -733,9 +736,10 @@ footer{font-size:.8rem}
     <div class="padd" id="padd">
       <button type="button" class="addp" id="addp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة شخصية</button>
       <button type="button" class="addp" id="pprint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>طباعة القائمة</button>
+      <button type="button" class="addp xinv" aria-expanded="false" aria-controls="x4" data-x="x4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>نموذج لرسالة الدعوة</button>
       <button type="button" class="addp plo" id="plogout" hidden>خروج المشرف</button>
     </div>
-    <div class="xtiles" id="xtiles"><button type="button" class="xt" aria-expanded="false" aria-controls="x1" data-x="x1"><span class="xtt">القيم المشتركة لاجتماع هذه الشخصيات</span><span class="xts">حضورهم رسالة بحد ذاته</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="xt" aria-expanded="false" aria-controls="x2" data-x="x2"><span class="xtt">النعيم... بوابة المنامة إلى الذاكرة والتراث</span><span class="xts">ذاكرة حيّة قبل أن تكون مبنى</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="xt" aria-expanded="false" aria-controls="x3" data-x="x3"><span class="xtt">خاتمة المشروع</span><span class="xts">ذاكرة الآباء أمانة</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="xt" aria-expanded="false" aria-controls="x4" data-x="x4"><span class="xtt">نموذج لرسالة الدعوة</span><span class="xts">دعوة إلى المؤتمر التأسيسي</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="xtiles" id="xtiles"><button type="button" class="xt" aria-expanded="false" aria-controls="x1" data-x="x1"><span class="xtt">القيم المشتركة لاجتماع هذه الشخصيات</span><span class="xts">حضورهم رسالة بحد ذاته</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="xt" aria-expanded="false" aria-controls="x2" data-x="x2"><span class="xtt">النعيم... بوابة المنامة إلى الذاكرة والتراث</span><span class="xts">ذاكرة حيّة قبل أن تكون مبنى</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="xt" aria-expanded="false" aria-controls="x3" data-x="x3"><span class="xtt">خاتمة المشروع</span><span class="xts">ذاكرة الآباء أمانة</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <div class="introbox" id="xbox"><div class="introin">
 <article class="intro xa" id="x1" hidden aria-label="القيم المشتركة لاجتماع هذه الشخصيات"><button type="button" class="ix" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p class="ik">القيمة المشتركة</p><h2>القيم المشتركة لاجتماع هذه الشخصيات</h2>
 <p>إن اجتماع هذه الكفاءات في لقاء تأسيسي واحد يحقق للمشروع قيمة تتجاوز مجموع الأسماء نفسها؛ لأنه يجمع في مكان واحد:</p>
@@ -1149,7 +1153,7 @@ if(G){
 })();
 
 /* people extra fields (pages 40-50) */
-(function(){const box=$('#xbox'),tiles=$$('#xtiles .xt');let cur=null;
+(function(){const box=$('#xbox'),tiles=$$('#xtiles .xt,#padd .xinv');let cur=null;
  function show(id){tiles.forEach(t=>t.setAttribute('aria-expanded',String(t.dataset.x===id)));
   if(!id){box.classList.remove('open');cur=null;return}
   $$('#xbox .xa').forEach(a=>a.hidden=a.id!==id);cur=id;box.classList.add('open');
