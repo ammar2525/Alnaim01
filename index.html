@@ -535,6 +535,20 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--fg-3);fon
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
+
+/* أسطر أسفل الدعوة: إخفاء وإضافة */
+.invl{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.invl .clab{display:flex;flex-direction:column;gap:2px}
+#invLinesList{display:flex;flex-direction:column;gap:8px}
+.lnrow{display:flex;align-items:center;gap:8px}
+.lnrow label{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:.95rem;color:var(--fg);cursor:pointer}
+.lnrow input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.lnrow input[type=text]{font:inherit;font-size:.95rem;color:var(--fg);background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;flex:1}
+.lnrow .lnk2{flex:0 0 32%}
+.lnrow .lndel{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#D93025;background:var(--bg-2);flex:none}
+.lnrow .lndel svg{width:14px;height:14px}
+#invAddLine{align-self:flex-start}
+#invAddLine svg{width:14px;height:14px}
 /* ===== سلّم خطوط موحّد للتناسق ===== */
 :root{--t-display:clamp(1.9rem,1.1rem + 2.6vw,3.1rem);--t-h2:clamp(1.7rem,1.1rem + 2vw,2.6rem);--t-quote:clamp(1.4rem,1rem + 1.6vw,2.2rem);--t-h3:clamp(1.3rem,1.05rem + .9vw,1.7rem);--t-lead:clamp(1.15rem,1rem + .6vw,1.45rem);--t-sub:clamp(1.05rem,.95rem + .4vw,1.25rem)}
 .hero h1,.end h2{font-size:var(--t-display);line-height:1.2}
@@ -558,6 +572,14 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--fg-3);fon
 .xt .xtt{font-size:1rem}
 .xt .xts{font-size:.85rem}
 @media (max-width:480px){.xtiles{grid-template-columns:1fr}}
+.rail{gap:12px}
+.card{min-height:0;padding:14px 16px;border-radius:16px;justify-content:flex-start}
+.card .k{font-size:1.5rem}
+.card h3{font-size:1rem;margin-top:4px}
+.card .d{font-size:.82rem;margin-top:4px}
+.card .ft{position:absolute;top:12px;left:12px;margin:0}
+.card.big{padding:clamp(18px,3vw,34px)}
+.card.big .k{font-size:2.2rem}
 .r4h,.intro h2{font-size:var(--t-h3)}
 .hero .tg,.end .seq{font-size:var(--t-lead)}
 .sub{font-size:var(--t-sub)}
@@ -766,6 +788,7 @@ footer{font-size:.8rem}
     <div class="invw invt2"><label>الوقت من<span class="dwrap tw"><input id="invTf" class="hm" inputmode="numeric" placeholder="10.30" maxlength="5" autocomplete="off"><span class="dcal dico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><button type="button" class="dap" id="invApF" aria-label="تبديل صباحاً أو مساءً">صباحاً</button><input type="hidden" id="invApFV" value=""></span></label><label>إلى<span class="dwrap tw"><input id="invTt" class="hm" inputmode="numeric" placeholder="11.30" maxlength="5" autocomplete="off"><span class="dcal dico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><button type="button" class="dap" id="invApT" aria-label="تبديل صباحاً أو مساءً">صباحاً</button><input type="hidden" id="invApTV" value=""></span></label></div>
     <label class="invw">المكان<input id="invWhere"></label>
   </div>
+  <div class="invl" id="invLines"><p class="clab">أسطر أسفل الدعوة <span class="invx">أزل علامة الصح لإخفاء السطر، أو أضف سطراً جديداً</span></p><div id="invLinesList"></div><button type="button" class="addp plo" id="invAddLine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة سطر</button></div>
   <div class="invb"><button type="button" class="pbtn" id="invPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>حفظ الدعوة PDF</button><p class="invh" id="invHint">في نافذة الطباعة اختر «حفظ كـ PDF».</p></div>
 </div>
 
@@ -816,10 +839,10 @@ footer{font-size:.8rem}
 <p>وتفضلوا بقبول خالص التقدير والاحترام،،،</p>
 <p class="isig">المعد والمشارك معكم</p>
 <p class="isig">عمار أحمد النشابة</p>
-<p class="isig">بالتنسيق مع (<span class="lco">...........................</span>)</p>
-<p class="isig">موعد الاجتماع: <span class="lwhen">............................</span></p>
-<p class="isig">الوقت: <span class="ltime">............................</span></p>
-<p class="isig">المكان: <span class="lwhere">............................</span></p>
+<p class="isig" data-ln="co">بالتنسيق مع (<span class="lco">...........................</span>)</p>
+<p class="isig" data-ln="when">موعد الاجتماع: <span class="lwhen">............................</span></p>
+<p class="isig" data-ln="time">الوقت: <span class="ltime">............................</span></p>
+<p class="isig" data-ln="where">المكان: <span class="lwhere">............................</span></p>
 <div class="iback"><button type="button" class="xback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>رجوع</button></div></article>
     </div></div>
     <dialog class="pdlg" id="pdlg" aria-labelledby="pdlgT">
@@ -1168,6 +1191,7 @@ if(G){
  function letterHTML(p){const out=[];let skip=false;
   out.push('<p class="lb">بسم الله الرحمن الرحيم</p>');out.push(`<h1>${esc(art.querySelector('h2').textContent)}</h1>`);
   [...art.children].forEach(el=>{
+   if(el.hidden&&el.matches('.isig'))return;
    if(el.matches('.ix,.ibism,.ik,h2,.inv,.invlock,.iback'))return;
    if(el.matches('.lbioh'))return;
    const fk=[['.lspon','spon'],['.lco','co'],['.lwhen','when'],['.ltime','tf'],['.lwhere','where']].find(([c])=>el.querySelector(c));if(fk&&!F[fk[1]].value.trim())return;
@@ -1188,6 +1212,24 @@ if(G){
   const done=()=>{document.documentElement.classList.remove('printing');el.className='';document.title=t0;removeEventListener('afterprint',done)};
   addEventListener('afterprint',done);setTimeout(()=>{window.print();setTimeout(done,1500)},60)});
 })();
+
+/* invitation: hide/show footer lines and add custom lines */
+(function(){const art=$('#x4'),list=$('#invLinesList'),addB=$('#invAddLine');if(!art||!list||!addB)return;
+ const KEY='naeem-invite-lines',BASE=[['co','بالتنسيق مع'],['when','موعد الاجتماع'],['time','الوقت'],['where','المكان']];
+ let st={hide:[],extra:[]};try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object'){st.hide=Array.isArray(v.hide)?v.hide:[];st.extra=Array.isArray(v.extra)?v.extra.filter(x=>x&&x.id):[]}}catch(e){}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+ const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+ function letter(){BASE.forEach(([k])=>{const el=art.querySelector(`.isig[data-ln="${k}"]`);if(el)el.hidden=st.hide.includes(k)});
+  art.querySelectorAll('.isig.lx').forEach(e=>e.remove());let after=art.querySelector('.isig[data-ln="where"]');
+  st.extra.forEach(x=>{if(!(x.l||'').trim()&&!(x.v||'').trim())return;const pEl=document.createElement('p');pEl.className='isig lx';const l=(x.l||'').trim(),v=(x.v||'').trim()||'............................';pEl.textContent=l?`${l}: ${v}`:v;after.after(pEl);after=pEl})}
+ function ui(){list.innerHTML='';
+  BASE.forEach(([k,t])=>{const r=document.createElement('div');r.className='lnrow';r.innerHTML=`<label><input type="checkbox"${st.hide.includes(k)?'':' checked'}>${t}</label>`;r.querySelector('input').addEventListener('change',e=>{st.hide=st.hide.filter(z=>z!==k);if(!e.target.checked)st.hide.push(k);save();letter()});list.appendChild(r)});
+  st.extra.forEach(x=>{const r=document.createElement('div');r.className='lnrow';r.innerHTML=`<input type="text" class="lnk2" placeholder="العنوان (مثال: للتواصل)"><input type="text" placeholder="النص"><button type="button" class="lndel" aria-label="حذف السطر">${X}</button>`;const[a,b]=r.querySelectorAll('input[type=text]');a.value=x.l||'';b.value=x.v||'';
+   a.addEventListener('input',()=>{x.l=a.value;save();letter()});b.addEventListener('input',()=>{x.v=b.value;save();letter()});
+   r.querySelector('.lndel').addEventListener('click',()=>{st.extra=st.extra.filter(y=>y!==x);save();ui();letter()});list.appendChild(r)})}
+ addB.addEventListener('click',()=>{const x={id:Date.now().toString(36),l:'',v:''};st.extra.push(x);save();ui();letter();const ins=list.querySelectorAll('.lnk2');if(ins.length)ins[ins.length-1].focus()});
+ ui();letter()})();
+
 
 })();
 
