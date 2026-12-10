@@ -548,6 +548,8 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--fg-3);fon
 #x4.adm .edfab.vis{display:flex;position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);z-index:60;pointer-events:none}
 .edfab button{all:unset;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-weight:600;font-size:.95rem;box-shadow:0 8px 22px rgba(0,0,0,.18)}
 .edfab button svg{width:16px;height:16px}
+#x4 .sechide{display:none!important}
+#invSecs{display:flex;flex-direction:column;gap:8px}
 /* أسطر أسفل الدعوة: إخفاء وإضافة */
 .invl{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .invl .clab{display:flex;flex-direction:column;gap:2px}
@@ -801,7 +803,7 @@ footer{font-size:.8rem}
     <div class="invw invt2"><label>الوقت من<span class="dwrap tw"><input id="invTf" class="hm" inputmode="numeric" placeholder="10.30" maxlength="5" autocomplete="off"><span class="dcal dico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><button type="button" class="dap" id="invApF" aria-label="تبديل صباحاً أو مساءً">صباحاً</button><input type="hidden" id="invApFV" value=""></span></label><label>إلى<span class="dwrap tw"><input id="invTt" class="hm" inputmode="numeric" placeholder="11.30" maxlength="5" autocomplete="off"><span class="dcal dico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><button type="button" class="dap" id="invApT" aria-label="تبديل صباحاً أو مساءً">صباحاً</button><input type="hidden" id="invApTV" value=""></span></label></div>
     <label class="invw">المكان<input id="invWhere"></label>
   </div>
-  <div class="invl" id="invBody"><p class="clab">نص الرسالة <span class="invx">اضغط «تعديل نص الرسالة» ثم اكتب مباشرة داخل الرسالة؛ احذف نص أي فقرة لإزالتها</span></p><div class="invbb"><button type="button" class="addp plo" id="invEdit">تعديل نص الرسالة</button><button type="button" class="addp plo" id="invReset">استعادة النص الأصلي</button></div><p class="invh" id="invEditHint" hidden>وضع التعديل مفعّل: الفقرات المحاطة بخط متقطع قابلة للتعديل، ويُحفظ ما تكتبه تلقائياً.</p></div>
+  <div class="invl" id="invBody"><p class="clab">نص الرسالة <span class="invx">اكتب مباشرة داخل فقرات الرسالة المحاطة بخط متقطع؛ احذف نص أي فقرة لإزالتها</span></p><div class="invbb"><button type="button" class="addp plo" id="invEdit">تعديل نص الرسالة</button><button type="button" class="addp plo" id="invReset">استعادة النص الأصلي</button></div><p class="clab" style="margin-top:6px">مواضيع الرسالة <span class="invx">أزل علامة الصح عن أي موضوع لإخفائه من الرسالة وملف PDF</span></p><div id="invSecs"></div><p class="invh" id="invEditHint" hidden>وضع التعديل مفعّل: الفقرات المحاطة بخط متقطع قابلة للتعديل، ويُحفظ ما تكتبه تلقائياً.</p></div>
   <div class="invl" id="invLines"><p class="clab">أسطر أسفل الدعوة <span class="invx">أزل علامة الصح لإخفاء السطر، أو أضف سطراً جديداً</span></p><div id="invLinesList"></div><button type="button" class="addp plo" id="invAddLine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة سطر</button></div>
   <div class="invb"><button type="button" class="pbtn" id="invPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>حفظ الدعوة PDF</button><p class="invh" id="invHint">في نافذة الطباعة اختر «حفظ كـ PDF».</p></div>
 </div>
@@ -1206,6 +1208,7 @@ if(G){
   out.push('<p class="lb">بسم الله الرحمن الرحيم</p>');out.push(`<h1>${esc(art.querySelector('h2').textContent)}</h1>`);
   [...art.children].forEach(el=>{
    if(el.hidden&&el.matches('.isig'))return;
+   if(el.classList.contains('sechide'))return;
    if(el.hasAttribute('data-ed')&&!el.textContent.trim())return;
    if(el.hasAttribute('data-ed')){const c=el.cloneNode(true);c.removeAttribute('data-ed');c.removeAttribute('contenteditable');c.classList.remove('edempty');if(!c.className)c.removeAttribute('class');out.push(c.outerHTML);return}
    if(el.matches('.ix,.ibism,.ik,h2,.inv,.invlock,.iback'))return;
@@ -1268,6 +1271,20 @@ if(G){
  let auto=false;const onAdm=()=>{const a=art.classList.contains('adm');if(!a){set(false);auto=false}else if(!auto){auto=true;if(!art.classList.contains('editing')){art.classList.add('editing');btn.setAttribute('aria-pressed','true');btn.textContent='إنهاء التعديل';fab.querySelector('span').textContent='إنهاء التعديل وحفظه';hint.hidden=false;ED.forEach(el=>el.setAttribute('contenteditable','true'));mark()}}};
  document.addEventListener('naeem-admin',()=>setTimeout(onAdm,0));setTimeout(onAdm,0);
 })();
+
+/* invitation: choose which topics (sections) appear in the letter */
+(function(){const art=$('#x4'),box=$('#invSecs');if(!art||!box)return;
+ const KEY='naeem-invite-secs';const secs=[];let cur=null;
+ [...art.children].forEach(el=>{if(el.matches('.isig,.iback,.inv,.invlock,.edfab'))cur=null;
+  if(el.matches('h3')&&!el.matches('.lbioh')){cur={h:el,els:[el]};secs.push(cur);return}
+  if(cur&&el.matches('p,ul,ol,h4')&&!el.matches('.isig'))cur.els.push(el)});
+ let hide=[];try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))hide=v}catch(e){}
+ const apply=()=>secs.forEach((x,i)=>x.els.forEach(el=>el.classList.toggle('sechide',hide.includes(i))));
+ function ui(){box.innerHTML='';secs.forEach((x,i)=>{const r=document.createElement('div');r.className='lnrow';const l=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.checked=!hide.includes(i);const t=document.createElement('span');t.textContent=x.h.textContent.trim()||'(موضوع بلا عنوان)';l.append(c,t);r.append(l);box.append(r);
+  c.addEventListener('change',()=>{hide=hide.filter(z=>z!==i);if(!c.checked)hide.push(i);try{localStorage.setItem(KEY,JSON.stringify(hide))}catch(e){}apply()})})}
+ secs.forEach(x=>x.h.addEventListener('input',()=>{clearTimeout(x.t);x.t=setTimeout(ui,400)}));
+ ui();apply()})();
+
 
 
 
