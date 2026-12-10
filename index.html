@@ -59,6 +59,12 @@ p{margin:0}
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
 .nav .inner{display:flex;align-items:center;justify-content:space-between;height:48px;gap:16px}
 .nav b{font-weight:600}
+.nav .brand{display:flex;align-items:center;flex:none}
+.nav .brand img{height:34px;width:auto;display:block}
+.hero .hlogo{display:block;width:clamp(84px,9vw,120px);height:auto;margin:0 auto 22px}
+.lg-n{display:none!important}
+[data-skin="pro"] .lg-d{display:none!important}
+[data-skin="pro"] .lg-n{display:block!important}
 .nav ul{list-style:none;display:flex;gap:22px;margin:0 auto 0 24px;padding:0}
 .nav a{font-size:.8rem;color:var(--fg-2);text-decoration:none}
 .nav a:hover{color:var(--fg)}
@@ -534,13 +540,14 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--fg-3);fon
 
 
 <div class="wrap" dir="rtl" lang="ar" id="site" data-skin="light">
-<nav class="nav band"><div class="inner"><b>مركز النعيم</b>
+<nav class="nav band"><div class="inner"><a class="brand" href="#site" aria-label="مركز النعيم الثقافي والتراثي"><img class="lg-d" src="img/logo-color.webp" alt="شعار مركز النعيم الثقافي والتراثي"><img class="lg-n" src="img/logo-color-night.webp" alt="شعار مركز النعيم الثقافي والتراثي"></a>
   <ul><li><a href="#phases">المراحل</a></li><li><a href="#deps">الأقسام</a></li><li><a href="#map">الخارطة</a></li><li><a href="#people">الشخصيات</a></li></ul>
   <div class="sw" role="group" aria-label="ألوان الموقع"><button type="button" data-s="light" aria-label="أبيض" style="--c:#F5F5F7"></button><button type="button" data-s="pro" aria-label="أسود ذهبي" style="--c:#000;--r:#E0AC5C"></button><button type="button" data-s="sand" aria-label="رملي بحري" style="--c:#F3ECDF;--r:#0A7C78"></button></div>
 </div></nav>
 
 <header class="hero band c">
   <div class="inner">
+    <img class="hlogo lg-d" src="img/symbol-color.webp" alt="" aria-hidden="true"><img class="hlogo lg-n" src="img/symbol-color-night.webp" alt="" aria-hidden="true">
     <h1>مركز <em>النعيم</em><br>الثقافي والتراثي</h1>
     <p class="tg">بوابة المنامة إلى الذاكرة والتراث.</p>
     <div class="cta"><button type="button" class="pill ghost" id="introBtn" aria-expanded="false" aria-controls="introbox">مقدمة المشروع</button><a class="pill" href="#phases">اكتشف المشروع</a><a class="lnk" href="#map">جولة في المركز ›</a></div>
