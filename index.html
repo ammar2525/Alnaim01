@@ -536,6 +536,13 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--fg-3);fon
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 
+
+.invbb{display:flex;gap:10px;flex-wrap:wrap}
+#invEdit[aria-pressed="true"]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+#x4.editing [data-ed]{outline:1.5px dashed var(--acc);outline-offset:4px;border-radius:6px;cursor:text}
+#x4.editing [data-ed]:focus{outline-style:solid;background:var(--acc-soft)}
+#x4 [data-ed].edempty{display:none}
+#x4.editing [data-ed].edempty{display:block;opacity:.45;min-height:1.6em}
 /* أسطر أسفل الدعوة: إخفاء وإضافة */
 .invl{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .invl .clab{display:flex;flex-direction:column;gap:2px}
@@ -789,6 +796,7 @@ footer{font-size:.8rem}
     <div class="invw invt2"><label>الوقت من<span class="dwrap tw"><input id="invTf" class="hm" inputmode="numeric" placeholder="10.30" maxlength="5" autocomplete="off"><span class="dcal dico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><button type="button" class="dap" id="invApF" aria-label="تبديل صباحاً أو مساءً">صباحاً</button><input type="hidden" id="invApFV" value=""></span></label><label>إلى<span class="dwrap tw"><input id="invTt" class="hm" inputmode="numeric" placeholder="11.30" maxlength="5" autocomplete="off"><span class="dcal dico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><button type="button" class="dap" id="invApT" aria-label="تبديل صباحاً أو مساءً">صباحاً</button><input type="hidden" id="invApTV" value=""></span></label></div>
     <label class="invw">المكان<input id="invWhere"></label>
   </div>
+  <div class="invl" id="invBody"><p class="clab">نص الرسالة <span class="invx">اضغط «تعديل نص الرسالة» ثم اكتب مباشرة داخل الرسالة؛ احذف نص أي فقرة لإزالتها</span></p><div class="invbb"><button type="button" class="addp plo" id="invEdit">تعديل نص الرسالة</button><button type="button" class="addp plo" id="invReset">استعادة النص الأصلي</button></div><p class="invh" id="invEditHint" hidden>وضع التعديل مفعّل: الفقرات المحاطة بخط متقطع قابلة للتعديل، ويُحفظ ما تكتبه تلقائياً.</p></div>
   <div class="invl" id="invLines"><p class="clab">أسطر أسفل الدعوة <span class="invx">أزل علامة الصح لإخفاء السطر، أو أضف سطراً جديداً</span></p><div id="invLinesList"></div><button type="button" class="addp plo" id="invAddLine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة سطر</button></div>
   <div class="invb"><button type="button" class="pbtn" id="invPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>حفظ الدعوة PDF</button><p class="invh" id="invHint">في نافذة الطباعة اختر «حفظ كـ PDF».</p></div>
 </div>
@@ -1193,6 +1201,8 @@ if(G){
   out.push('<p class="lb">بسم الله الرحمن الرحيم</p>');out.push(`<h1>${esc(art.querySelector('h2').textContent)}</h1>`);
   [...art.children].forEach(el=>{
    if(el.hidden&&el.matches('.isig'))return;
+   if(el.hasAttribute('data-ed')&&!el.textContent.trim())return;
+   if(el.hasAttribute('data-ed')){const c=el.cloneNode(true);c.removeAttribute('data-ed');c.removeAttribute('contenteditable');c.classList.remove('edempty');if(!c.className)c.removeAttribute('class');out.push(c.outerHTML);return}
    if(el.matches('.ix,.ibism,.ik,h2,.inv,.invlock,.iback'))return;
    if(el.matches('.lbioh'))return;
    const fk=[['.lspon','spon'],['.lco','co'],['.lwhen','when'],['.ltime','tf'],['.lwhere','where']].find(([c])=>el.querySelector(c));if(fk&&!F[fk[1]].value.trim())return;
@@ -1234,6 +1244,24 @@ if(G){
  const setT=()=>{h2.textContent=ti.value.trim()||T0};
  try{ti.value=localStorage.getItem(TK)||''}catch(e){}ti.placeholder=T0;setT();
  ti.addEventListener('input',()=>{setT();try{ti.value.trim()?localStorage.setItem(TK,ti.value):localStorage.removeItem(TK)}catch(e){}})})();
+
+/* invitation: admin edits the letter body directly */
+(function(){const art=$('#x4'),btn=$('#invEdit'),rst=$('#invReset'),hint=$('#invEditHint');if(!art||!btn)return;
+ const KEY='naeem-invite-body';
+ const ED=[...art.children].filter(el=>el.matches('p,h3,ul,ol')&&!el.matches('.ibism,.ik,.lsal,.lbio,.lbioh,.isig')&&!el.querySelector('.lspon'));
+ const ORIG=ED.map(el=>el.innerHTML);
+ ED.forEach(el=>el.setAttribute('data-ed',''));
+ const mark=()=>ED.forEach(el=>el.classList.toggle('edempty',!el.textContent.trim()));
+ try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(v)&&v.length===ED.length)ED.forEach((el,i)=>{if(typeof v[i]==='string')el.innerHTML=v[i]})}catch(e){}
+ mark();
+ let t;const save=()=>{clearTimeout(t);t=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(ED.map(el=>el.innerHTML)))}catch(e){}},300)};
+ const set=on=>{art.classList.toggle('editing',on);btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'إنهاء التعديل':'تعديل نص الرسالة';hint.hidden=!on;ED.forEach(el=>{on?el.setAttribute('contenteditable','true'):el.removeAttribute('contenteditable')});if(on){const f=ED[0];f.scrollIntoView({block:'center',behavior:'smooth'})}mark()};
+ btn.addEventListener('click',()=>set(!art.classList.contains('editing')));
+ ED.forEach(el=>{el.addEventListener('input',()=>{mark();save()});el.addEventListener('paste',e=>{e.preventDefault();const tx=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,tx)})});
+ rst.addEventListener('click',()=>{if(!confirm('استعادة نص الرسالة الأصلي؟ ستُحذف تعديلاتك على النص.'))return;ED.forEach((el,i)=>el.innerHTML=ORIG[i]);try{localStorage.removeItem(KEY)}catch(e){}mark()});
+ document.addEventListener('naeem-admin',()=>{if(!art.classList.contains('adm'))set(false)});
+})();
+
 
 
 })();
