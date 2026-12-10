@@ -543,6 +543,11 @@ footer{border-top:1px solid var(--line);padding-block:20px;color:var(--fg-3);fon
 #x4.editing [data-ed]:focus{outline-style:solid;background:var(--acc-soft)}
 #x4 [data-ed].edempty{display:none}
 #x4.editing [data-ed].edempty{display:block;opacity:.45;min-height:1.6em}
+
+.edfab{display:none}
+#x4.adm .edfab.vis{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));z-index:60;pointer-events:none}
+.edfab button{all:unset;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-weight:600;font-size:.95rem;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.edfab button svg{width:16px;height:16px}
 /* أسطر أسفل الدعوة: إخفاء وإضافة */
 .invl{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .invl .clab{display:flex;flex-direction:column;gap:2px}
@@ -1255,7 +1260,8 @@ if(G){
  try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(v)&&v.length===ED.length)ED.forEach((el,i)=>{if(typeof v[i]==='string')el.innerHTML=v[i]})}catch(e){}
  mark();
  let t;const save=()=>{clearTimeout(t);t=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(ED.map(el=>el.innerHTML)))}catch(e){}},300)};
- const set=on=>{art.classList.toggle('editing',on);btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'إنهاء التعديل':'تعديل نص الرسالة';hint.hidden=!on;ED.forEach(el=>{on?el.setAttribute('contenteditable','true'):el.removeAttribute('contenteditable')});if(on){const f=ED[0];f.scrollIntoView({block:'center',behavior:'smooth'})}mark()};
+ const fab=document.createElement('div');fab.className='edfab';fab.innerHTML='<button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>تعديل نص الرسالة</span></button>';$('#inv').after(fab);fab.querySelector('button').addEventListener('click',()=>btn.click());if('IntersectionObserver' in window){new IntersectionObserver(es=>es.forEach(e=>fab.classList.toggle('vis',e.isIntersecting&&e.intersectionRect.height>120))).observe(art)}else fab.classList.add('vis');
+ const set=on=>{art.classList.toggle('editing',on);btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'إنهاء التعديل':'تعديل نص الرسالة';fab.querySelector('span').textContent=on?'إنهاء التعديل وحفظه':'تعديل نص الرسالة';hint.hidden=!on;ED.forEach(el=>{on?el.setAttribute('contenteditable','true'):el.removeAttribute('contenteditable')});if(on){const f=ED[0];f.scrollIntoView({block:'center',behavior:'smooth'})}mark()};
  btn.addEventListener('click',()=>set(!art.classList.contains('editing')));
  ED.forEach(el=>{el.addEventListener('input',()=>{mark();save()});el.addEventListener('paste',e=>{e.preventDefault();const tx=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,tx)})});
  rst.addEventListener('click',()=>{if(!confirm('استعادة نص الرسالة الأصلي؟ ستُحذف تعديلاتك على النص.'))return;ED.forEach((el,i)=>el.innerHTML=ORIG[i]);try{localStorage.removeItem(KEY)}catch(e){}mark()});
