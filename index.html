@@ -1216,7 +1216,8 @@ if(G){
    if(el.hidden&&el.matches('.isig'))return;
    if(el.classList.contains('sechide'))return;
    if(el.hasAttribute('data-ed')&&!el.textContent.trim())return;
-   if(el.hasAttribute('data-ed')){const c=el.cloneNode(true);c.removeAttribute('data-ed');c.removeAttribute('contenteditable');c.classList.remove('edempty');if(!c.className)c.removeAttribute('class');out.push(c.outerHTML);return}
+   if(el.hasAttribute('data-ed')&&el.querySelector('.lspon')&&!F.spon.value.trim())return;
+   if(el.hasAttribute('data-ed')){const c=el.cloneNode(true);c.removeAttribute('data-ed');c.removeAttribute('contenteditable');c.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));c.classList.remove('edempty');if(!c.className)c.removeAttribute('class');out.push(c.outerHTML);return}
    if(el.matches('.ix,.ibism,.ik,h2,.inv,.invlock,.iback'))return;
    if(el.matches('.lbioh'))return;
    const fk=[['.lspon','spon'],['.lco','co'],['.lwhen','when'],['.ltime','tf'],['.lwhere','where']].find(([c])=>el.querySelector(c));if(fk&&!F[fk[1]].value.trim())return;
@@ -1262,18 +1263,21 @@ if(G){
 /* invitation: admin edits the letter body directly */
 (function(){const art=$('#x4'),btn=$('#invEdit'),rst=$('#invReset'),hint=$('#invEditHint');if(!art||!btn)return;
  const KEY='naeem-invite-body';
- const ED=[...art.children].filter(el=>el.matches('p,h3,ul,ol')&&!el.matches('.ibism,.ik,.lsal,.lbio,.lbioh,.isig')&&!el.querySelector('.lspon'));
+ const ED=[...art.children].filter(el=>el.matches('p,h3,ul,ol')&&!el.matches('.ibism,.ik,.lsal,.lbio,.lbioh,.isig'));
+ const SP=ED.findIndex(el=>el.querySelector('.lspon'));
+ const lockSp=()=>{const sp=art.querySelector('.lspon');if(sp)sp.setAttribute('contenteditable','false')};lockSp();
  const ORIG=ED.map(el=>el.innerHTML);
  ED.forEach(el=>el.setAttribute('data-ed',''));
  const mark=()=>ED.forEach(el=>el.classList.toggle('edempty',!el.textContent.trim()));
- try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(v)&&v.length===ED.length)ED.forEach((el,i)=>{if(typeof v[i]==='string')el.innerHTML=v[i]})}catch(e){}
+ try{let v=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(v)&&SP>=0&&v.length===ED.length-1){v=v.slice();v.splice(SP,0,ORIG[SP])}if(Array.isArray(v)&&v.length===ED.length)ED.forEach((el,i)=>{if(typeof v[i]==='string')el.innerHTML=v[i]})}catch(e){}
+ lockSp();{const sp=art.querySelector('.lspon'),fs=$('#invSpon');if(sp&&fs){sp.textContent=fs.value.trim()||'............';sp.classList.toggle('lset',!!fs.value.trim());if(!sp.__lk){sp.__lk=1;sp.addEventListener('click',()=>{if(!unlocked()||art.classList.contains('editing'))return;fs.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>fs.focus({preventScroll:true}),350)})}}}
  mark();
  let t;const save=()=>{clearTimeout(t);t=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(ED.map(el=>el.innerHTML)))}catch(e){}},300)};
  const fab=document.createElement('span');fab.className='edfab';fab.innerHTML='<button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>تعديل نص الرسالة</span></button>';art.querySelector('.ik').append(fab);fab.querySelector('button').addEventListener('click',()=>btn.click());
  const set=on=>{art.classList.toggle('editing',on);btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'إنهاء التعديل':'تعديل نص الرسالة';fab.querySelector('span').textContent=on?'إنهاء التعديل وحفظه':'تعديل نص الرسالة';hint.hidden=!on;ED.forEach(el=>{on?el.setAttribute('contenteditable','true'):el.removeAttribute('contenteditable')});if(on){const f=ED[0];f.scrollIntoView({block:'center',behavior:'smooth'})}mark()};
  btn.addEventListener('click',()=>set(!art.classList.contains('editing')));
  ED.forEach(el=>{el.addEventListener('input',()=>{mark();save()});el.addEventListener('paste',e=>{e.preventDefault();const tx=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,tx)})});
- rst.addEventListener('click',()=>{if(!confirm('استعادة نص الرسالة الأصلي؟ ستُحذف تعديلاتك على النص.'))return;ED.forEach((el,i)=>el.innerHTML=ORIG[i]);try{localStorage.removeItem(KEY)}catch(e){}mark()});
+ rst.addEventListener('click',()=>{if(!confirm('استعادة نص الرسالة الأصلي؟ ستُحذف تعديلاتك على النص.'))return;ED.forEach((el,i)=>el.innerHTML=ORIG[i]);lockSp();{const sp=art.querySelector('.lspon'),fs=$('#invSpon');if(sp&&fs)sp.textContent=fs.value.trim()||'............'}try{localStorage.removeItem(KEY)}catch(e){}mark()});
  let auto=false;const onAdm=()=>{const a=art.classList.contains('adm');if(!a){set(false);auto=false}else if(!auto){auto=true;if(!art.classList.contains('editing')){art.classList.add('editing');btn.setAttribute('aria-pressed','true');btn.textContent='إنهاء التعديل';fab.querySelector('span').textContent='إنهاء التعديل وحفظه';hint.hidden=false;ED.forEach(el=>el.setAttribute('contenteditable','true'));mark()}}};
  document.addEventListener('naeem-admin',()=>setTimeout(onAdm,0));setTimeout(onAdm,0);
 })();
