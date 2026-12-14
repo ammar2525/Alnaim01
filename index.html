@@ -110,7 +110,7 @@ p{margin:0}
 .intro .iback button:hover{filter:brightness(1.1)}
 .intro .iback button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .intro .iback svg{width:16px;height:16px}
-.intro .isig{color:var(--fg-3);font-size:.95rem;margin-top:22px}
+.intro .isig{color:var(--fg-3);font-size:.95rem;margin-top:22px}.intro .isig.mrow{margin:0;padding:7px 18px;color:var(--fg);background:color-mix(in srgb,var(--acc) 7%,transparent);border-inline:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}.intro .isig.mrow:not(.mfirst){border-top:1px dashed color-mix(in srgb,var(--acc) 25%,transparent)}.intro .isig.mfirst{margin-top:20px;border-top:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:12px 12px 0 0;padding-top:0}.intro .isig.mfirst::before{content:'تفاصيل الاجتماع';display:block;margin:0 -18px 7px;padding:8px 18px;font-weight:700;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border-bottom:1px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:12px 12px 0 0}.intro .isig.mlast{border-bottom:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:0 0 12px 12px;padding-bottom:10px}.intro .isig.mfirst.mlast{border-radius:12px}
 .intro .ix{all:unset;cursor:pointer;float:left;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--fg)}
 .intro .ix svg{width:16px;height:16px}
 .intro .ix:focus-visible{outline:2px solid var(--acc)}
@@ -392,7 +392,7 @@ p{margin:0}
   #prt.letter ul,#prt.letter ol{margin:0 0 8pt;padding:0 1.3em 0 0;font-size:11.5pt;line-height:1.85}
   #prt.letter li{break-inside:avoid}
   #prt.letter .sig{margin-top:20pt;line-height:1.9}
-  #prt.letter .sig p{margin:0}
+  #prt.letter .sig p{margin:0}   #prt.letter .mbox{margin-top:14pt;border:1px solid #d9c3b0;border-radius:6pt;overflow:hidden;break-inside:avoid}   #prt.letter .mbox h4{margin:0;padding:5pt 10pt;background:#f6ede4;color:#8A4B22;font-size:11pt;border-bottom:1px solid #d9c3b0}   #prt.letter .mbox table{width:100%;border-collapse:collapse;font-size:11pt;line-height:1.6}   #prt.letter .mbox td{padding:4pt 10pt;border-top:1px solid #efe4d9;text-align:right;vertical-align:top}   #prt.letter .mbox tr:first-child td{border-top:0}   #prt.letter .mbox td.k{width:26%;font-weight:700;color:#8A4B22;white-space:nowrap}
   #prt.letter .sal{font-weight:700}
   #prt.letter .lurl{margin-top:16pt;padding-top:8pt;border-top:1px solid #d9c3b0;font-size:10.5pt;color:#555}
   #prt.letter .lurl{text-align:center}
@@ -1210,7 +1210,7 @@ if(G){
  function gate(){const on=unlocked();art.classList.toggle('adm',on);$('#inv').hidden=!on;$('#invLock').hidden=on;if(!on&&sel.value){sel.value='';sync()}}
  document.addEventListener('naeem-admin',gate);gate();
  $('#invOpen').addEventListener('click',()=>askPass(()=>{gate();fill();setTimeout(()=>sel.focus(),100)}));
- function letterHTML(p){const out=[];let skip=false;
+ function letterHTML(p){const out=[],M=[];let skip=false;
   out.push('<p class="lb">بسم الله الرحمن الرحيم</p>');out.push(`<h1>${esc(art.querySelector('h2').textContent)}</h1>`);
   [...art.children].forEach(el=>{
    if(el.hidden&&el.matches('.isig'))return;
@@ -1223,9 +1223,11 @@ if(G){
    const fk=[['.lspon','spon'],['.lco','co'],['.lwhen','when'],['.ltime','tf'],['.lwhere','where']].find(([c])=>el.querySelector(c));if(fk&&!F[fk[1]].value.trim())return;
    if(el.matches('.lbio')){if(p.bio)out.push(`<p>${esc(p.bio)}</p>`);return}
    if(el.matches('.lsal')){out.push(`<p class="sal">${esc(salut(p))}</p>`);return}
+   if(el.matches('.isig[data-ln],.isig.lx')){M.push(el);return}
    if(el.matches('.isig')){if(!skip){out.push('<div class="sig">');skip=true}out.push(`<p>${esc(el.textContent)}</p>`);return}
    out.push(el.outerHTML)});
   if(skip)out.push('</div>');
+  if(M.length){out.push('<div class="mbox"><h4>تفاصيل الاجتماع</h4><table>');M.forEach(el=>{let t=el.textContent.replace(/\s+/g,' ').trim(),k='',v=t;if(el.dataset.ln==='co'){k='بالتنسيق مع';v=t.replace(/^بالتنسيق مع\s*/,'').replace(/^\((.*)\)$/,'$1')}else{const i=t.indexOf(':');if(i>0){k=t.slice(0,i).trim();v=t.slice(i+1).trim()}}out.push(k?`<tr><td class="k">${esc(k)}</td><td>${esc(v)}</td></tr>`:`<tr><td colspan="2">${esc(v)}</td></tr>`)});out.push('</table></div>')}
   const URL='https://nashaba2011-max.github.io/naeem-heritage-center/';
   out.push(`<p class="lurl"><a href="${URL}">اضغط الوصلة للدخول على المشروع</a></p>`);
   return out.join('')}
@@ -1247,7 +1249,8 @@ if(G){
  const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
  function letter(){BASE.forEach(([k])=>{const el=art.querySelector(`.isig[data-ln="${k}"]`);if(el)el.hidden=st.hide.includes(k)});
   art.querySelectorAll('.isig.lx').forEach(e=>e.remove());let after=art.querySelector('.isig[data-ln="where"]');
-  st.extra.forEach(x=>{if(!(x.l||'').trim()&&!(x.v||'').trim())return;const pEl=document.createElement('p');pEl.className='isig lx';const l=(x.l||'').trim(),v=(x.v||'').trim()||'............................';pEl.textContent=l?`${l}: ${v}`:v;after.after(pEl);after=pEl})}
+  st.extra.forEach(x=>{if(!(x.l||'').trim()&&!(x.v||'').trim())return;const pEl=document.createElement('p');pEl.className='isig lx';const l=(x.l||'').trim(),v=(x.v||'').trim()||'............................';pEl.textContent=l?`${l}: ${v}`:v;after.after(pEl);after=pEl});
+  const R=[...art.querySelectorAll('.isig[data-ln],.isig.lx')];R.forEach(e=>e.classList.remove('mrow','mfirst','mlast'));const V=R.filter(e=>!e.hidden);V.forEach(e=>e.classList.add('mrow'));if(V.length){V[0].classList.add('mfirst');V[V.length-1].classList.add('mlast')}}
  function ui(){list.innerHTML='';
   BASE.forEach(([k,t])=>{const r=document.createElement('div');r.className='lnrow';r.innerHTML=`<label><input type="checkbox"${st.hide.includes(k)?'':' checked'}>${t}</label>`;r.querySelector('input').addEventListener('change',e=>{st.hide=st.hide.filter(z=>z!==k);if(!e.target.checked)st.hide.push(k);save();letter()});list.appendChild(r)});
   st.extra.forEach(x=>{const r=document.createElement('div');r.className='lnrow';r.innerHTML=`<input type="text" class="lnk2" placeholder="العنوان (مثال: للتواصل)"><input type="text" placeholder="النص"><button type="button" class="lndel" aria-label="حذف السطر">${X}</button>`;const[a,b]=r.querySelectorAll('input[type=text]');a.value=x.l||'';b.value=x.v||'';
